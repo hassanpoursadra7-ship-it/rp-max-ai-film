@@ -1,1 +1,80 @@
 
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RP MAX AI FILM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d19;color:white;font-family:Tahoma,Arial}
+header{padding:28px 18px;background:linear-gradient(130deg,#172b58,#35165e);text-align:center}
+h1{color:#65d9ff;margin:0}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:#151d30;border:1px solid #34415e;border-radius:17px;padding:18px;margin:15px 0}
+label{display:block;margin:15px 0 8px}
+textarea,select{width:100%;padding:14px;border-radius:10px;border:1px solid #52617d;background:#0c1425;color:white;font:inherit}
+textarea{min-height:120px}
+button{width:100%;padding:15px;background:#087fce;color:white;border:0;border-radius:12px;font-size:17px;font-weight:bold;margin-top:12px}
+#status{color:#79ddff;line-height:2}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 RP MAX AI FILM</h1>
+<p>استودیوی هوشمند فیلم‌سازی</p>
+</header>
+<main>
+<div class="card">
+<h2>🎥 ساخت فیلم از متن</h2>
+<label>داستان فیلمت را بنویس</label>
+<textarea id="prompt" placeholder="داستان فیلم..."></textarea>
+<label>مدت فیلم</label>
+<select id="duration">
+<option value="5">۵ ثانیه</option>
+<option value="10">۱۰ ثانیه</option>
+</select>
+<button onclick="createVideo()">🚀 ساخت فیلم</button>
+</div>
+<div class="card">
+<h2>🖼️ تبدیل عکس به فیلم</h2>
+<input type="file" id="photo" accept="image/*">
+<p>این قابلیت پس از اتصال سرور فعال می‌شود.</p>
+</div>
+<div class="card">
+<h2>📽️ نتیجه فیلم</h2>
+<p id="status">آماده ساخت فیلم هستیم!</p>
+<video id="video" controls playsinline style="display:none;width:100%"></video>
+</div>
+</main>
+<script>
+async function createVideo(){
+const prompt=document.getElementById('prompt').value.trim();
+const status=document.getElementById('status');
+if(!prompt){
+status.textContent='اول داستان را بنویس!';
+return;
+}
+status.textContent='در حال اتصال به موتور فیلم‌سازی...';
+try{
+const response=await fetch('/api/video',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+prompt:prompt,
+duration:Number(document.getElementById('duration').value)
+})
+});
+if(!response.ok){
+throw new Error('سرور فیلم‌سازی هنوز راه‌اندازی نشده است.');
+}
+const data=await response.json();
+status.textContent='درخواست ثبت شد: '+data.video_id;
+}catch(error){
+status.textContent='⚠️ '+error.message;
+}
+}
+</script>
+</body>
+</html>
